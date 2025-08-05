@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Student Icon Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin: 10px;
+            border-radius: 8px;
+        }
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .icon-item {
+            text-align: center;
+        }
+        .download-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .download-btn:hover {
+            background: #0056b3;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .preview {
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Student App Icon Generator</h1>
+        <div class="preview">
+            <h3>Preview (512x512)</h3>
+            <canvas id="preview" width="512" height="512"></canvas>
+        </div>
+        
+        <div class="icon-grid" id="iconGrid">
+            <!-- Icons will be generated here -->
+        </div>
+        
+        <button onclick="generateAllIcons()" style="background: #28a745; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; cursor: pointer; display: block; margin: 20px auto;">
+            Generate All Icons
+        </button>
+    </div>
+
+    <script>
+        // Icon sizes needed for Flutter app
+        const iconSizes = [
+            // Android
+            { name: 'android-mdpi', size: 48 },
+            { name: 'android-hdpi', size: 72 },
+            { name: 'android-xhdpi', size: 96 },
+            { name: 'android-xxhdpi', size: 144 },
+            { name: 'android-xxxhdpi', size: 192 },
+            
+            // iOS
+            { name: 'ios-20x20@1x', size: 20 },
+            { name: 'ios-20x20@2x', size: 40 },
+            { name: 'ios-20x20@3x', size: 60 },
+            { name: 'ios-29x29@1x', size: 29 },
+            { name: 'ios-29x29@2x', size: 58 },
+            { name: 'ios-29x29@3x', size: 87 },
+            { name: 'ios-40x40@1x', size: 40 },
+            { name: 'ios-40x40@2x', size: 80 },
+            { name: 'ios-40x40@3x', size: 120 },
+            { name: 'ios-60x60@2x', size: 120 },
+            { name: 'ios-60x60@3x', size: 180 },
+            { name: 'ios-76x76@1x', size: 76 },
+            { name: 'ios-76x76@2x', size: 152 },
+            { name: 'ios-83.5x83.5@2x', size: 167 },
+            { name: 'ios-1024x1024@1x', size: 1024 },
+            
+            // macOS
+            { name: 'macos-16x16@1x', size: 16 },
+            { name: 'macos-16x16@2x', size: 32 },
+            { name: 'macos-32x32@1x', size: 32 },
+            { name: 'macos-32x32@2x', size: 64 },
+            { name: 'macos-128x128@1x', size: 128 },
+            { name: 'macos-128x128@2x', size: 256 },
+            { name: 'macos-256x256@1x', size: 256 },
+            { name: 'macos-256x256@2x', size: 512 },
+            { name: 'macos-512x512@1x', size: 512 },
+            { name: 'macos-512x512@2x', size: 1024 },
+            
+            // Web
+            { name: 'web-192x192', size: 192 },
+            { name: 'web-512x512', size: 512 },
+            { name: 'web-favicon', size: 32 }
+        ];
+
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            const scale = size / 512; // Base design on 512x512
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, size, size);
+            
+            // Create gradient background
+            const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            
+            // Draw background circle
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, size/2, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Draw lightbulb outline
+            const bulbCenterX = size/2;
+            const bulbCenterY = size/2 - size * 0.05;
+            const bulbRadius = size * 0.15;
+            
+            // Lightbulb body (circle)
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = size * 0.02;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.beginPath();
+            ctx.arc(bulbCenterX, bulbCenterY, bulbRadius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+            
+            // Lightbulb base (rectangle)
+            const baseWidth = bulbRadius * 1.2;
+            const baseHeight = size * 0.08;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.fillRect(bulbCenterX - baseWidth/2, bulbCenterY + bulbRadius - baseHeight/2, baseWidth, baseHeight);
+            ctx.strokeRect(bulbCenterX - baseWidth/2, bulbCenterY + bulbRadius - baseHeight/2, baseWidth, baseHeight);
+            
+            // Draw neural network connections inside bulb
+            ctx.strokeStyle = '#ffeb3b';
+            ctx.lineWidth = size * 0.008;
+            
+            // Neural network nodes
+            const nodes = [
+                {x: bulbCenterX - bulbRadius * 0.5, y: bulbCenterY - bulbRadius * 0.3},
+                {x: bulbCenterX + bulbRadius * 0.5, y: bulbCenterY - bulbRadius * 0.3},
+                {x: bulbCenterX - bulbRadius * 0.3, y: bulbCenterY},
+                {x: bulbCenterX + bulbRadius * 0.3, y: bulbCenterY},
+                {x: bulbCenterX, y: bulbCenterY},
+                {x: bulbCenterX - bulbRadius * 0.4, y: bulbCenterY + bulbRadius * 0.4},
+                {x: bulbCenterX + bulbRadius * 0.4, y: bulbCenterY + bulbRadius * 0.4}
+            ];
+            
+            // Draw connections
+            const connections = [
+                [0, 2], [0, 4], [1, 3], [1, 4],
+                [2, 4], [3, 4], [4, 5], [4, 6],
+                [2, 5], [3, 6]
+            ];
+            
+            connections.forEach(([from, to]) => {
+                ctx.beginPath();
+                ctx.moveTo(nodes[from].x, nodes[from].y);
+                ctx.lineTo(nodes[to].x, nodes[to].y);
+                ctx.stroke();
+            });
+            
+            // Draw nodes
+            ctx.fillStyle = '#ffeb3b';
+            nodes.forEach(node => {
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, size * 0.012, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+            
+            // Add glow effect to center node
+            ctx.shadowColor = '#ffeb3b';
+            ctx.shadowBlur = size * 0.02;
+            ctx.beginPath();
+            ctx.arc(nodes[4].x, nodes[4].y, size * 0.018, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function generateAllIcons() {
+            const grid = document.getElementById('iconGrid');
+            grid.innerHTML = '';
+            
+            iconSizes.forEach(iconInfo => {
+                const canvas = document.createElement('canvas');
+                canvas.width = iconInfo.size;
+                canvas.height = iconInfo.size;
+                
+                drawIcon(canvas, iconInfo.size);
+                
+                const container = document.createElement('div');
+                container.className = 'icon-item';
+                
+                const label = document.createElement('div');
+                label.textContent = `${iconInfo.name} (${iconInfo.size}x${iconInfo.size})`;
+                
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'download-btn';
+                downloadBtn.textContent = 'Download';
+                downloadBtn.onclick = () => downloadIcon(canvas, iconInfo.name);
+                
+                container.appendChild(label);
+                container.appendChild(canvas);
+                container.appendChild(downloadBtn);
+                grid.appendChild(container);
+            });
+        }
+
+        function downloadIcon(canvas, name) {
+            const link = document.createElement('a');
+            link.download = `${name}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // Draw preview on page load
+        window.onload = function() {
+            const previewCanvas = document.getElementById('preview');
+            drawIcon(previewCanvas, 512);
+        };
+    </script>
+</body>
+</html>
